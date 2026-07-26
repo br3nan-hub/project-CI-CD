@@ -1,0 +1,73 @@
+services:
+  #El motor de la base de datos
+  base-datos:
+    image: postgres:15-alpine
+    container_name: postgres_server
+    restart: always
+    environment:
+      POSTGRES_USER: axel_admin
+      POSTGRES_PASSWORD: olaqhace
+      POSTGRES_DB: laboratorio_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  #La interfaz gráfica web
+  interfaz-web:
+    image: dpage/pgadmin4
+    container_name: pgadmin_client
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: axel@correo.com
+      PGADMIN_DEFAULT_PASSWORD: olaqhace
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - base-datos
+
+  #La api que esta por delante de la base de datos
+  api-servidor:
+    build: ../syslog-api
+    container_name: syslog_api
+    restart: always
+    environment:
+      DB_HOST: base-datos
+      DB_NAME: laboratorio_db
+      DB_USER: axel_admin
+      DB_PASSWORD: olaqhace
+    ports:
+      - "8000:8000"
+    depends_on:
+      - base-datos
+    networks:
+      - red-syslog
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus_syslog
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - red-syslog
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana_syslog
+    ports:
+      - "3000:3000"
+    networks:
+      - red-syslog
+
+networks:
+  red-syslog:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  pgadmin_data:
