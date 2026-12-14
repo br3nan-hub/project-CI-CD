@@ -21,7 +21,7 @@ class LogEsquema(BaseModel):
 DB_HOST = os.getenv("POSTGRES_HOST", "base-datos")
 DB_NAME = os.getenv("POSTGRES_DB", "laboratorio_db")
 DB_USER = os.getenv("POSTGRES_USER", "axel_admin")
-DB_PASS = os.getenv("POSTGRES_PASSWORD", "olaqhace") # <-- Cambia esto por tu contraseña de Postgres
+DB_PASS = os.getenv("POSTGRES_PASSWORD", "olaqhace")
 
 postgreSQL_pool = None
 

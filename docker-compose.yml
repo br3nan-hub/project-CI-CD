@@ -45,6 +45,7 @@ services:
       - base-datos
     networks:
       - red-syslog
+      - default
 
   prometheus:
     image: prom/prometheus:latest
