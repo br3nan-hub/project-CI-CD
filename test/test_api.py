@@ -1,5 +1,8 @@
+import os
+os.environ["TESTING"] = "1"
+
 from fastapi.testclient import TestClient
-from main import app
+from main.py import app
 
 client = TestClient(app)
 

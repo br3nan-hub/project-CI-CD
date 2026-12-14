@@ -30,22 +30,22 @@ def inicializar_pool():
     global postgreSQL_pool
     reintentos = 5
     espera = 2 
-    
-    for intento in range(reintentos):
-        try:
-            postgreSQL_pool = pool.SimpleConnectionPool(
-                1, 10,  # Mínimo 1, máximo 10 tuberías abiertas
-                user=DB_USER,
-                password=DB_PASS,
-                host=DB_HOST,
-                port="5432",
-                database=DB_NAME
-            )
-            print("Pool de conexiones con PostgreSQL iniciado con éxito.")
-            return
-        except OperationalError:
-            print(f"Postgres no responde. Intento {intento + 1}/{reintentos}. Esperando {espera}s...")
-            time.sleep(espera)
+    if os.getenv("TESTING") != "1":
+	    for intento in range(reintentos):
+	        try:
+        	    postgreSQL_pool = pool.SimpleConnectionPool(
+	                1, 10,  # Mínimo 1, máximo 10 tuberías abiertas
+        	        user=DB_USER,
+	                password=DB_PASS,
+        	        host=DB_HOST,
+	                port="5432",
+        	        database=DB_NAME
+	            )
+        	    print("Pool de conexiones con PostgreSQL iniciado con éxito.")
+	            return
+	        except OperationalError:
+        	    print(f"Postgres no responde. Intento {intento + 1}/{reintentos}. Esperando {espera}s...")
+	            time.sleep(espera)
             
     print("No se pudo conectar a la base de datos tras varios reintentos.")
 
