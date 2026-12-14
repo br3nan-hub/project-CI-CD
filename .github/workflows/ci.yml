@@ -31,7 +31,7 @@ jobs:
         pip install pytest httpx
 
     - name: Ejecutar pruebas
-      run: pytest
+      run: python -m pytest
 
     # Paso D: Validar que el Dockerfile compile correctamente
     - name: Probar compilación de Docker
