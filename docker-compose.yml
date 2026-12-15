@@ -4,21 +4,23 @@ services:
     container_name: postgres_server
     restart: always
     environment:
-      POSTGRES_USER: axel_admin
-      POSTGRES_PASSWORD: olaqhace
-      POSTGRES_DB: laboratorio_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - default
 
   interfaz-web:
     image: dpage/pgadmin4
     container_name: pgadmin_client
     restart: always
     environment:
-      PGADMIN_DEFAULT_EMAIL: axel@correo.com
-      PGADMIN_DEFAULT_PASSWORD: olaqhace
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
       PGADMIN_CONFIG_SERVER_MODE: 'False'
     ports:
       - "8080:80"
@@ -28,14 +30,14 @@ services:
       - base-datos
 
   api-servidor:
-    build: ../syslog-api
+    build: .
     container_name: syslog_api
     restart: always
     environment:
-      DB_HOST: base-datos
-      DB_NAME: laboratorio_db
-      DB_USER: axel_admin
-      DB_PASSWORD: olaqhace
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "8000:8000"
     depends_on:
