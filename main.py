@@ -5,19 +5,15 @@ from pydantic import BaseModel, Field
 from psycopg2 import pool, OperationalError
 from prometheus_fastapi_instrumentator import Instrumentator
 
-#Crear la aplicación de FastAPI
 app = FastAPI()
 
-#Inicializar el instrumentador para que exponga el endpoint /metrics
 Instrumentator().instrument(app).expose(app)
 
-#Esquema de validación con Pydantic
 class LogEsquema(BaseModel):
     componente: str
     descripcion: str
     nivel: int = 1
 
-#Datos de conexión a PostgreSQL desde el entorno
 DB_HOST = os.getenv("POSTGRES_HOST", "base-datos")
 DB_NAME = os.getenv("POSTGRES_DB", "laboratorio_db")
 DB_USER = os.getenv("POSTGRES_USER", "axel_admin")
@@ -25,7 +21,6 @@ DB_PASS = os.getenv("POSTGRES_PASSWORD", "olaqhace")
 
 postgreSQL_pool = None
 
-#Función para crear el Pool de conexiones con Reintentos
 def inicializar_pool():
     global postgreSQL_pool
     reintentos = 5
@@ -34,7 +29,7 @@ def inicializar_pool():
 	    for intento in range(reintentos):
 	        try:
         	    postgreSQL_pool = pool.SimpleConnectionPool(
-	                1, 10,  # Mínimo 1, máximo 10 tuberías abiertas
+	                1, 10,
         	        user=DB_USER,
 	                password=DB_PASS,
         	        host=DB_HOST,
@@ -49,10 +44,8 @@ def inicializar_pool():
             
     print("No se pudo conectar a la base de datos tras varios reintentos.")
 
-#Inicializar el pool al arrancar el servidor
 inicializar_pool()
 
-#Funciones auxiliares para pedir y devolver conexiones al Pool
 def obtener_db():
     if not postgreSQL_pool:
         raise HTTPException(status_code=500, detail="Base de datos no disponible")
@@ -62,7 +55,6 @@ def liberar_db(conexion):
     if postgreSQL_pool and conexion:
         postgreSQL_pool.putconn(conexion)
 
-#Endpoint para LEER logs (GET)
 @app.get("/logs")
 def ver_logs():
     db = obtener_db()
@@ -74,7 +66,6 @@ def ver_logs():
     finally:
         liberar_db(db)
 
-#Endpoint para CREAR logs (POST)
 @app.post("/logs")
 def crear_log(log: LogEsquema):
     db = obtener_db()

@@ -1,8 +1,8 @@
 global:
-  scrape_interval: 5s # Lee métricas cada 5 segundos
+  scrape_interval: 5s
 
 scrape_configs:
   - job_name: 'fastapi-metrics'
     metrics_path: '/metrics'
     static_configs:
-      - targets: ['api-servidor:8000'] # Apunta a tu contenedor de FastAPI dentro de la red de Docker
+      - targets: ['api-servidor:8000']

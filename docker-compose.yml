@@ -1,5 +1,4 @@
 services:
-  #El motor de la base de datos
   base-datos:
     image: postgres:15-alpine
     container_name: postgres_server
@@ -13,7 +12,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  #La interfaz gráfica web
   interfaz-web:
     image: dpage/pgadmin4
     container_name: pgadmin_client
@@ -29,7 +27,6 @@ services:
     depends_on:
       - base-datos
 
-  #La api que esta por delante de la base de datos
   api-servidor:
     build: ../syslog-api
     container_name: syslog_api
